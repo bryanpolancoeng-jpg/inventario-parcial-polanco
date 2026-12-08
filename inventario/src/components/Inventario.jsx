@@ -6,7 +6,7 @@ import { truncarTexto, formatearUnidades } from '../utils/formato'
 import { fechaLarga, haceCuanto} from '../utils/fechas'
 
 function Inventario() {
-  const { items, agregar, cambiar, vaciar, total } = useInventario()
+  const { items, cargando, error, agregar, cambiar, vaciar, total } = useInventario()
   const [nombre, setNombre] = useState('')
   const cantidad = useCounter(1)
   const [busqueda, setBusqueda] = useState('')
@@ -72,6 +72,9 @@ function Inventario() {
           {verResumen ? 'Ocultar resumen' : 'Mostrar resumen'}
         </button>
       </div>
+
+      {cargando && <p className="text-secondary">Cargando...</p>}
+      {error && <div className="alert alert-danger">{error}</div>}
 
       <ul className="list-group">
         {visibles.map((i) => (

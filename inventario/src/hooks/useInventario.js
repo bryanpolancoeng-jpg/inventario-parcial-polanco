@@ -27,7 +27,7 @@ export function useInventario() {
     cargar()
   }, [])
 
-
+  // R4: crear con POST. Devuelve { ok, mensaje } para que la interfaz muestre el error.
   async function agregar(nombre, cantidad) {
     try {
       const res = await fetch(`${API}/api/productos/`, {
@@ -40,7 +40,7 @@ export function useInventario() {
         // 400: fetch no lanza error, hay que revisar res.ok
         return { ok: false, mensaje: textoDeErrores(datos) }
       }
-      
+      // 201: se agrega el producto que devuelve la API, con su id real
       setItems((prev) => [...prev, datos])
       return { ok: true }
     } catch {
@@ -48,13 +48,27 @@ export function useInventario() {
     }
   }
 
-
-  function cambiar(id, delta) {
-    setItems((prev) => prev.map((i) =>
-      i.id === id ? { ...i, cantidad: Math.max(0, i.cantidad + delta) } : i
-    ))
+  // R5: actualizar con PATCH. La cantidad nunca baja de 0 y la lista usa la respuesta de la API.
+  async function cambiar(id, delta) {
+    const actual = items.find((i) => i.id === id)
+    if (!actual) return
+    const nuevaCantidad = Math.max(0, actual.cantidad + delta)
+    if (nuevaCantidad === actual.cantidad) return
+    try {
+      const res = await fetch(`${API}/api/productos/${id}/`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cantidad: nuevaCantidad }),
+      })
+      if (!res.ok) throw new Error(`Error ${res.status}`)
+      const actualizado = await res.json()
+      setItems((prev) => prev.map((i) => (i.id === id ? actualizado : i)))
+    } catch {
+      setError('No se pudo actualizar el producto.')
+    }
   }
 
+  // Temporal: se reemplaza en R6
   const vaciar = () => setItems([])
   const total = items.reduce((suma, i) => suma + i.cantidad, 0)
 

@@ -12,12 +12,18 @@ function Inventario() {
   const [busqueda, setBusqueda] = useState('')
   const [verResumen, alternarResumen] = useToggle(true)
   const [compacta, alternarCompacta] = useToggle(false)
+  const [errorCrear, setErrorCrear] = useState('')
 
-  function enviar() {
+  async function enviar() {
     if (nombre.trim() === '') return
-    agregar(nombre, cantidad.valor)
-    setNombre('')
-    cantidad.resetear()
+    const resultado = await agregar(nombre, cantidad.valor)
+    if (resultado.ok) {
+      setNombre('')
+      cantidad.resetear()
+      setErrorCrear('')
+    } else {
+      setErrorCrear(resultado.mensaje)
+    }
   }
 
   const visibles = items.filter((i) => i.nombre.includes(busqueda))
@@ -56,6 +62,8 @@ function Inventario() {
           </div>
         </div>
       </div>
+
+      {errorCrear && <div className="alert alert-danger">{errorCrear}</div>}
 
       <input
         className="form-control mb-3"

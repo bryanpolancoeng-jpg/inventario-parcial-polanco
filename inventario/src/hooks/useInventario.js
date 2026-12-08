@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 
 const CLAVE = 'inventario'
+const API = import.meta.env.VITE_API_URL
 
 function leerGuardado() {
   const guardado = localStorage.getItem(CLAVE)

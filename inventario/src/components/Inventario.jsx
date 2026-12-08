@@ -6,7 +6,7 @@ import { truncarTexto, formatearUnidades } from '../utils/formato'
 import { fechaLarga, haceCuanto} from '../utils/fechas'
 
 function Inventario() {
-  const { items, cargando, error, agregar, cambiar, vaciar, total } = useInventario()
+  const { items, cargando, error, agregar, cambiar, eliminar, total } = useInventario()
   const [nombre, setNombre] = useState('')
   const cantidad = useCounter(1)
   const [busqueda, setBusqueda] = useState('')
@@ -113,6 +113,12 @@ function Inventario() {
                 onClick={() => cambiar(i.id, 1)}
               >+</button>
             </div>
+            <button
+              className="btn btn-outline-danger btn-sm ms-2"
+              onClick={() => eliminar(i.id)}
+            >
+              Eliminar
+            </button>
           </li>
         ))}
       </ul>
@@ -122,12 +128,6 @@ function Inventario() {
           <span className="text-secondary">
             {items.length} productos · <strong>{formatearUnidades(total)}</strong> en total
           </span>
-          <button
-            className="btn btn-outline-danger btn-sm ms-auto"
-            onClick={vaciar}
-          >
-            Vaciar inventario
-          </button>
         </div>
       )}
     </div>

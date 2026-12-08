@@ -29,6 +29,7 @@ export function useInventario() {
 
   // R4: crear con POST. Devuelve { ok, mensaje } para que la interfaz muestre el error.
   async function agregar(nombre, cantidad) {
+    setError(null)
     try {
       const res = await fetch(`${API}/api/productos/`, {
         method: 'POST',
@@ -54,6 +55,7 @@ export function useInventario() {
     if (!actual) return
     const nuevaCantidad = Math.max(0, actual.cantidad + delta)
     if (nuevaCantidad === actual.cantidad) return
+    setError(null)
     try {
       const res = await fetch(`${API}/api/productos/${id}/`, {
         method: 'PATCH',
@@ -68,9 +70,19 @@ export function useInventario() {
     }
   }
 
-  // Temporal: se reemplaza en R6
-  const vaciar = () => setItems([])
+  // R6: eliminar con DELETE. La API responde 204 sin cuerpo, por eso no se llama a res.json().
+  async function eliminar(id) {
+    setError(null)
+    try {
+      const res = await fetch(`${API}/api/productos/${id}/`, { method: 'DELETE' })
+      if (res.status !== 204) throw new Error(`Error ${res.status}`)
+      setItems((prev) => prev.filter((i) => i.id !== id))
+    } catch {
+      setError('No se pudo eliminar el producto.')
+    }
+  }
+
   const total = items.reduce((suma, i) => suma + i.cantidad, 0)
 
-  return { items, cargando, error, agregar, cambiar, vaciar, total }
+  return { items, cargando, error, agregar, cambiar, eliminar, total }
 }
